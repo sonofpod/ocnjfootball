@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Ocean City Youth Football sponsor CRM for tracking sponsorship outreach, payments, revenue, and activity.">
+<title>OC Youth Football — Sponsor CRM</title>
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy2: #0f1f3d;
+    --blue: #1a3a6b;
+    --gold: #f5a623;
+    --gold2: #e8941a;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --white: #f8f9fc;
+    --muted: #8899bb;
+    --card: #111f3a;
+    --border: rgba(245,166,35,0.2);
+    --text: #dce6f5;
+    --shadow: 0 18px 48px rgba(0,0,0,0.32);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 80% 0%, rgba(245,166,35,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 20% 100%, rgba(26,58,107,0.4) 0%, transparent 50%);
+  }
+  button, input, select, textarea { font: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .nav-tab:focus-visible, th[role="button"]:focus-visible {
+    outline: 3px solid rgba(245,166,35,0.55);
+    outline-offset: 2px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--navy2);
+    border-bottom: 2px solid var(--gold);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.5);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(145deg, var(--gold), #ffd37a);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--navy);
+    font-weight: 900;
+    font-size: 0.92rem;
+    letter-spacing: 0.5px;
+    box-shadow: inset 0 -3px 0 rgba(10,22,40,0.16);
+  }
+  .logo-text h1 {
+    font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    color: var(--white);
+    line-height: 1;
+  }
+  .logo-text span {
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .season-badge {
+    background: rgba(245,166,35,0.15);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 14px 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* MAIN */
+  main { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+  }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.blue::before { background: #60a5fa; }
+  .stat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; font-size: 2.2rem; color: var(--white); line-height: 1; letter-spacing: 0.5px; }
+  .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  #stat-paid { color: var(--green); }
+  #stat-unpaid { color: #f87171; }
+  #stat-projected, #goal-summary { color: var(--gold); }
+  .stat-collected { color: #60a5fa; }
+  .stat-conversion { color: var(--amber); }
+  .stat-goal {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap: 1rem;
+    margin-bottom:12px;
+  }
+  .stat-goal-percent {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:1.5rem;
+    color:var(--gold);
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--gold); }
+  .search-box::placeholder { color: var(--muted); }
+  select.filter-select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+  }
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-gold:hover { background: var(--gold2); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .table-meta {
+    width: 100%;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: rgba(245,166,35,0.1); }
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gold);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th:hover { color: var(--white); }
+  td {
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    border-bottom: 1px solid rgba(245,166,35,0.07);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(245,166,35,0.04); }
+  tr.hidden { display: none; }
+  .td-muted { font-size:0.8rem;color:var(--muted);max-width:180px; }
+  .td-money { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;color:var(--gold); }
+  .td-notes { max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  .empty-row td { text-align:center; color: var(--muted); padding: 2rem; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-paid { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+  .badge-unpaid { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+  .badge-prospect { background: rgba(245,158,11,0.1); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .badge-past { background: rgba(148,163,184,0.1); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
+  .badge-tier { padding: 2px 8px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; letter-spacing: 1px; }
+  .tier-gold { background: rgba(245,166,35,0.2); color: var(--gold); }
+  .tier-silver { background: rgba(148,163,184,0.15); color: #94a3b8; }
+  .tier-bronze { background: rgba(180,120,60,0.15); color: #cd7f32; }
+  .tier-community { background: rgba(99,102,241,0.15); color: #818cf8; }
+
+  /* ACTION BUTTONS */
+  .action-btn {
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: all 0.15s;
+    margin: 0 2px;
+  }
+  .btn-edit { background: rgba(96,165,250,0.15); color: #60a5fa; }
+  .btn-edit:hover { background: rgba(96,165,250,0.3); }
+  .btn-delete { background: rgba(239,68,68,0.1); color: #f87171; }
+  .btn-delete:hover { background: rgba(239,68,68,0.25); }
+  .btn-call { background: rgba(34,197,94,0.1); color: #86efac; }
+  .btn-call:hover { background: rgba(34,197,94,0.25); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2rem;
+    width: 95%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+  }
+  .modal h2 {
+    font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1/-1; }
+  label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 500; }
+  input, textarea, select {
+    background: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--gold); }
+  textarea { resize: vertical; min-height: 80px; }
+  .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+  /* REVENUE PANEL */
+  .revenue-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .rev-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+  .rev-card h3 {
+    font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .tier-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(245,166,35,0.07);
+  }
+  .tier-row:last-child { border-bottom: none; }
+  .tier-name { font-weight: 600; font-size: 0.9rem; }
+  .tier-price { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--gold); font-size: 1rem; }
+  .tier-detail { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .tier-gold-text { color: var(--gold); }
+  .tier-silver-text { color: #94a3b8; }
+  .tier-bronze-text { color: #cd7f32; }
+  .tier-community-text { color: #818cf8; }
+  .tier-total-row { border-top:1px solid var(--gold);padding-top:14px;margin-top:4px; }
+  .tier-total-price { font-size:1.3rem; }
+  .progress-bar {
+    height: 6px;
+    background: rgba(245,166,35,0.1);
+    border-radius: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+  .progress-fill.green { background: var(--green); }
+  .revenue-progress { width:140px; }
+  .rev-silver-fill { background:#94a3b8; }
+  .rev-bronze-fill { background:#cd7f32; }
+  .rev-community-fill { background:#818cf8; }
+
+  /* PIPELINE */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .pipe-col {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .pipe-col h4 {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pipe-contacted { color:var(--amber); }
+  .pipe-committed { color:#60a5fa; }
+  .pipe-paid { color:var(--green); }
+  .pipe-item {
+    background: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .pipe-item:hover { border-color: var(--gold); }
+  .pipe-item-name { font-size: 0.85rem; font-weight: 600; }
+  .pipe-item-val { font-size: 0.75rem; color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin-top: 3px; }
+  .pipe-item.paid { border-color:rgba(34,197,94,0.3); }
+  .pipe-item.committed { border-color:rgba(96,165,250,0.3); }
+  .pipe-item.paid .pipe-item-val { color:var(--green); }
+
+  /* CONTACT LOG */
+  .log-entry {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .log-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .log-icon.call { background: rgba(34,197,94,0.15); }
+  .log-icon.email { background: rgba(96,165,250,0.15); }
+  .log-icon.meeting { background: rgba(245,166,35,0.15); }
+  .log-date { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .log-text { font-size: 0.85rem; }
+  .log-company { font-weight: 600; color: var(--gold); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* NOTES textarea in table cell */
+  .note-text { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--green);
+    color: var(--navy);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    z-index: 999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 768px) {
+    .revenue-grid, .pipeline { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    header {
+      height: auto;
+      min-height: 72px;
+      padding: 1rem;
+      gap: 1rem;
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    .header-right { width: 100%; justify-content: space-between; }
+    nav { padding: 0 1rem; }
+    main { padding: 1rem; }
+    .toolbar { gap: 0.65rem; }
+    .toolbar .btn, .toolbar select, .search-box { width: 100%; min-width: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { min-width: 780px; }
+    .stat-goal { align-items: flex-start; flex-direction: column; }
+    .toast { left: 1rem; right: 1rem; bottom: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon" aria-hidden="true">OC</div>
+    <div class="logo-text">
+      <h1>OC Youth Football</h1>
+      <span>Ocean City, NJ 08226 — Sponsor CRM</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="season-badge">2025 Season</span>
+    <button class="btn btn-gold" data-action="add-sponsor">Add Sponsor</button>
+  </div>
+</header>
+
+<nav aria-label="Primary views">
+  <button class="nav-tab active" data-panel-target="dashboard" type="button">Dashboard</button>
+  <button class="nav-tab" data-panel-target="sponsors" type="button">Sponsors</button>
+  <button class="nav-tab" data-panel-target="revenue" type="button">Revenue</button>
+  <button class="nav-tab" data-panel-target="pipeline" type="button">Pipeline</button>
+  <button class="nav-tab" data-panel-target="activity" type="button">Activity Log</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="panel active">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Sponsors</div>
+      <div class="stat-value" id="stat-total">57</div>
+      <div class="stat-sub">In database</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Paid 2025</div>
+      <div class="stat-value" id="stat-paid">21</div>
+      <div class="stat-sub">Confirmed this season</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Not Yet Paid</div>
+      <div class="stat-value" id="stat-unpaid">36</div>
+      <div class="stat-sub">Need follow-up</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Revenue (Projected)</div>
+      <div class="stat-value" id="stat-projected">$10.5K</div>
+      <div class="stat-sub">Based on current tiers</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Revenue (Collected)</div>
+      <div class="stat-value stat-collected" id="stat-collected">$4.2K</div>
+      <div class="stat-sub">Paid sponsors × avg tier</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Conversion Rate</div>
+      <div class="stat-value stat-conversion" id="stat-conversion">37%</div>
+      <div class="stat-sub">Paid / Total in DB</div>
+    </div>
+  </div>
+
+  <div class="section-title">Top Opportunities</div>
+  <div class="table-wrap" style="margin-bottom:2rem">
+    <table>
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Contact</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="opportunityBody">
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Season Goal Progress</div>
+  <div class="stats-grid" style="grid-template-columns:1fr">
+    <div class="stat-card">
+      <div class="stat-goal">
+        <div>
+          <div class="stat-label">Revenue Goal — $15,000</div>
+          <div class="stat-value" id="goal-summary">$4,200 collected · $10,500 projected</div>
+        </div>
+        <div class="stat-goal-percent" id="goal-percent">28%</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="goal-progress" style="width:28%"></div></div>
+      <div class="stat-sub" id="goal-detail" style="margin-top:8px">Collected $4,200 of $15,000 goal · 21 sponsors paid</div>
+    </div>
+  </div>
+</div>
+
+<!-- SPONSORS TABLE -->
+<div id="sponsors" class="panel">
+  <div class="toolbar">
+    <input type="search" id="sponsorSearch" class="search-box" placeholder="Search sponsors, address, phone..." aria-label="Search sponsors">
+    <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+      <option value="all">All Statuses</option>
+      <option value="paid">Paid 2025</option>
+      <option value="unpaid">Not Yet Paid</option>
+      <option value="prospect">Prospect</option>
+      <option value="past">Past Sponsor</option>
+    </select>
+    <select class="filter-select" id="tierFilter" aria-label="Filter by tier">
+      <option value="all">All Tiers</option>
+      <option value="Gold">Gold</option>
+      <option value="Silver">Silver</option>
+      <option value="Bronze">Bronze</option>
+      <option value="Community">Community</option>
+    </select>
+    <button class="btn btn-gold" data-action="add-sponsor">Add Sponsor</button>
+    <button class="btn btn-outline" data-action="export-csv">Export CSV</button>
+    <div class="table-meta" id="tableMeta" aria-live="polite"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="sponsorTable">
+      <thead>
+        <tr>
+          <th role="button" tabindex="0" data-sort-key="name">Company</th>
+          <th>Address</th>
+          <th>Phone / Contact</th>
+          <th role="button" tabindex="0" data-sort-key="status">Status</th>
+          <th role="button" tabindex="0" data-sort-key="tier">Tier</th>
+          <th role="button" tabindex="0" data-sort-key="amount">Amount</th>
+          <th>Notes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="sponsorBody">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- REVENUE PANEL -->
+<div id="revenue" class="panel">
+  <div class="section-title">Sponsorship Tiers</div>
+  <div class="revenue-grid">
+    <div class="rev-card">
+      <h3>Tier Packages</h3>
+      <div class="tier-row">
+        <div>
+          <div class="tier-name tier-gold-text">Gold Sponsor</div>
+          <div class="tier-detail">Banner + website + program ad + PA announcement every game</div>
+        </div>
+        <div class="tier-price">$750</div>
+      </div>
+      <div class="tier-row">
+        <div>
+          <div class="tier-name tier-silver-text">Silver Sponsor</div>
+          <div class="tier-detail">Banner + website listing + program ad</div>
+        </div>
+        <div class="tier-price">$500</div>
+      </div>
+      <div class="tier-row">
+        <div>
+          <div class="tier-name tier-bronze-text">Bronze Sponsor</div>
+          <div class="tier-detail">Banner + website listing</div>
+        </div>
+        <div class="tier-price">$250</div>
+      </div>
+      <div class="tier-row">
+        <div>
+          <div class="tier-name tier-community-text">Community Partner</div>
+          <div class="tier-detail">In-kind donation or small cash contribution</div>
+        </div>
+        <div class="tier-price">$100</div>
+      </div>
+    </div>
+    <div class="rev-card">
+      <h3>Revenue Breakdown</h3>
+      <div class="tier-row">
+        <div><div class="tier-name">Gold Sponsors</div><div class="tier-detail">Target: 5 sponsors</div></div>
+        <div>
+          <div class="tier-price" id="rev-gold">$0</div>
+          <div class="progress-bar revenue-progress"><div class="progress-fill" id="rev-gold-bar"></div></div>
+        </div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">Silver Sponsors</div><div class="tier-detail">Target: 10 sponsors</div></div>
+        <div>
+          <div class="tier-price" id="rev-silver">$0</div>
+          <div class="progress-bar revenue-progress"><div class="progress-fill rev-silver-fill" id="rev-silver-bar"></div></div>
+        </div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">Bronze Sponsors</div><div class="tier-detail">Target: 15 sponsors</div></div>
+        <div>
+          <div class="tier-price" id="rev-bronze">$0</div>
+          <div class="progress-bar revenue-progress"><div class="progress-fill rev-bronze-fill" id="rev-bronze-bar"></div></div>
+        </div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">Community Partners</div><div class="tier-detail">Target: 20 sponsors</div></div>
+        <div>
+          <div class="tier-price" id="rev-community">$0</div>
+          <div class="progress-bar revenue-progress"><div class="progress-fill rev-community-fill" id="rev-community-bar"></div></div>
+        </div>
+      </div>
+      <div class="tier-row tier-total-row">
+        <div><div class="tier-name tier-gold-text">TOTAL GOAL</div></div>
+        <div class="tier-price tier-total-price">$14,500</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Additional Revenue Streams</div>
+  <div class="revenue-grid">
+    <div class="rev-card">
+      <h3>Events & Fundraisers</h3>
+      <div class="tier-row">
+        <div><div class="tier-name">Flag Football Tournament</div><div class="tier-detail">Registration fees · 20 teams × $150</div></div>
+        <div class="tier-price">$3,000</div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">Jersey Sales</div><div class="tier-detail">Custom merch · 60 players × $40 margin</div></div>
+        <div class="tier-price">$2,400</div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">Concessions</div><div class="tier-detail">Home games · 8 games × $200 avg profit</div></div>
+        <div class="tier-price">$1,600</div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">Registration Fees</div><div class="tier-detail">Player fees · 60 players × $100</div></div>
+        <div class="tier-price">$6,000</div>
+      </div>
+    </div>
+    <div class="rev-card">
+      <h3>Sponsorship Benefits Menu</h3>
+      <div class="tier-row">
+        <div><div class="tier-name">Banner on Field</div><div class="tier-detail">All home games · full season</div></div>
+        <div class="tier-price">$300</div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">Program Ad — Full Page</div><div class="tier-detail">Printed & digital game programs</div></div>
+        <div class="tier-price">$200</div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">Social Media Shoutouts</div><div class="tier-detail">Monthly spotlight · 500+ followers</div></div>
+        <div class="tier-price">$150</div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">PA Announcements</div><div class="tier-detail">Every home game · season-long</div></div>
+        <div class="tier-price">$100</div>
+      </div>
+      <div class="tier-row">
+        <div><div class="tier-name">Website Listing + Logo</div><div class="tier-detail">Sponsor page + footer</div></div>
+        <div class="tier-price">$50</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE -->
+<div id="pipeline" class="panel">
+  <div class="section-title">Sponsor Pipeline</div>
+  <div class="pipeline">
+    <div class="pipe-col">
+      <h4>Prospects</h4>
+      <div id="pipe-prospect"></div>
+    </div>
+    <div class="pipe-col">
+      <h4 class="pipe-contacted">Contacted</h4>
+      <div id="pipe-contacted"></div>
+    </div>
+    <div class="pipe-col">
+      <h4 class="pipe-committed">Committed</h4>
+      <div id="pipe-committed"></div>
+    </div>
+    <div class="pipe-col">
+      <h4 class="pipe-paid">Paid 2025</h4>
+      <div id="pipe-paid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVITY LOG -->
+<div id="activity" class="panel">
+  <div class="toolbar" style="margin-bottom:1.5rem">
+    <div style="flex:1">
+      <div class="section-title" style="margin-bottom:0">Activity Log</div>
+    </div>
+    <button class="btn btn-gold" data-action="add-log">Log Activity</button>
+  </div>
+  <div id="activityLog">
+    <div class="log-entry">
+      <div class="log-icon call">C</div>
+      <div>
+        <div class="log-company">Ocean City Board of Realtors</div>
+        <div class="log-text">Called 609-399-0128 — confirmed paid for 2025 season, banner spot at end zone</div>
+        <div class="log-date">2025-01-15 · Call · by Coach Stephen</div>
+      </div>
+    </div>
+    <div class="log-entry">
+      <div class="log-icon meeting">M</div>
+      <div>
+        <div class="log-company">Fortress Financial</div>
+        <div class="log-text">In-person meeting at 800 Asbury Ave — committed to Gold tier, check incoming</div>
+        <div class="log-date">2025-01-20 · Meeting · by Coach Stephen</div>
+      </div>
+    </div>
+    <div class="log-entry">
+      <div class="log-icon email">E</div>
+      <div>
+        <div class="log-company">Sturdy Savings Bank</div>
+        <div class="log-text">Sent sponsorship packet to branch manager — awaiting response</div>
+        <div class="log-date">2025-02-01 · Email · by Coach Stephen</div>
+      </div>
+    </div>
+    <div class="log-entry">
+      <div class="log-icon call">C</div>
+      <div>
+        <div class="log-company">Jillys Arcade / Jilly T-Shirt / Jilly French Fry (Jody)</div>
+        <div class="log-text">Reached Jody — she manages all three Jilly locations, discussing bundled sponsor package for all three banners</div>
+        <div class="log-date">2025-02-05 · Call · by Coach Stephen</div>
+      </div>
+    </div>
+    <div class="log-entry">
+      <div class="log-icon meeting">M</div>
+      <div>
+        <div class="log-company">OC Wrestling (Rich Wheeler)</div>
+        <div class="log-text">Spoke with Rich — interested in Silver tier + potential cross-promo with wrestling program</div>
+        <div class="log-date">2025-02-10 · Meeting · by Coach Stephen</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- SPONSOR MODAL -->
+<div class="modal-overlay" id="sponsorModal">
+  <div class="modal">
+    <h2 id="modalTitle">Add Sponsor</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="f-name">Company Name *</label>
+        <input type="text" id="f-name" placeholder="e.g. Ocean City Coffee Co." autocomplete="organization">
+      </div>
+      <div class="form-group">
+        <label for="f-phone">Phone / Contact</label>
+        <input type="text" id="f-phone" placeholder="609-XXX-XXXX or See Name" autocomplete="tel">
+      </div>
+      <div class="form-group">
+        <label for="f-address">Address</label>
+        <input type="text" id="f-address" placeholder="123 Asbury Ave OCNJ 08226" autocomplete="street-address">
+      </div>
+      <div class="form-group">
+        <label for="f-status">Status</label>
+        <select id="f-status">
+          <option value="paid">Paid 2025</option>
+          <option value="unpaid">Not Yet Paid</option>
+          <option value="prospect">Prospect</option>
+          <option value="past">Past Sponsor</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="f-tier">Tier</label>
+        <select id="f-tier">
+          <option value="Gold">Gold — $750</option>
+          <option value="Silver">Silver — $500</option>
+          <option value="Bronze" selected>Bronze — $250</option>
+          <option value="Community">Community — $100</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="f-amount">Amount ($)</label>
+        <input type="number" id="f-amount" placeholder="250">
+      </div>
+      <div class="form-group">
+        <label for="f-category">Category</label>
+        <select id="f-category">
+          <option>Restaurant / Food</option>
+          <option>Real Estate</option>
+          <option>Healthcare</option>
+          <option>Financial Services</option>
+          <option>Retail</option>
+          <option>Construction / Trades</option>
+          <option>Community / Civic</option>
+          <option>Sports / Recreation</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label for="f-notes">Notes</label>
+        <textarea id="f-notes" placeholder="Contact details, special arrangements, follow-up items..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" data-action="close-sponsor" type="button">Cancel</button>
+      <button class="btn btn-gold" data-action="save-sponsor" type="button">Save Sponsor</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOG MODAL -->
+<div class="modal-overlay" id="logModal">
+  <div class="modal">
+    <h2>Log Activity</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="l-company">Company</label>
+        <input type="text" id="l-company" placeholder="Sponsor name">
+      </div>
+      <div class="form-group">
+        <label for="l-type">Type</label>
+        <select id="l-type">
+          <option>Call</option>
+          <option>Email</option>
+          <option>Meeting</option>
+          <option>Payment Received</option>
+          <option>Follow-up Sent</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="l-date">Date</label>
+        <input type="date" id="l-date">
+      </div>
+      <div class="form-group full">
+        <label for="l-notes">Notes</label>
+        <textarea id="l-notes" placeholder="What happened, next steps..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" data-action="close-log" type="button">Cancel</button>
+      <button class="btn btn-gold" data-action="save-log" type="button">Save Log</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Saved successfully!</div>
+
+<script>
+// ========== DATA ==========
+let sponsors = [
+  {name:"Webimax / Fans First",address:"25 E Edinburgh OCNJ 08226",phone:"856-840-8301",status:"paid",tier:"Silver",amount:500,category:"Other",notes:"Paid 2025. Past sponsor."},
+  {name:"Fortress Financial",address:"800 Asbury Ave OCNJ 08226",phone:"609-399-7600",status:"paid",tier:"Gold",amount:750,category:"Financial Services",notes:"Paid 2025. Potential for upgrade."},
+  {name:"Sturdy Savings Bank",address:"661 Asbury Ave OCNJ 08226",phone:"",status:"unpaid",tier:"Gold",amount:750,category:"Financial Services",notes:"No contact listed. High priority."},
+  {name:"Ocean City Board of Realtors",address:"405 22nd Street OCNJ 08226",phone:"609-399-0128",status:"paid",tier:"Silver",amount:500,category:"Real Estate",notes:"Paid 2025."},
+  {name:"OC Family Practice",address:"500 E 6th Street OCNJ 08226",phone:"609-399-1862",status:"paid",tier:"Silver",amount:500,category:"Healthcare",notes:"Paid 2025."},
+  {name:"Dr. Chew Ocean City Family Medicine",address:"1213 West Ave OCNJ 08226",phone:"609-545-8024",status:"unpaid",tier:"Bronze",amount:250,category:"Healthcare",notes:""},
+  {name:"Fox Real Estate",address:"OCNJ",phone:"",status:"unpaid",tier:"Gold",amount:750,category:"Real Estate",notes:"No address or phone on file."},
+  {name:"Randazzos",address:"Asbury Ave OCNJ 08226",phone:"609-814-1600",status:"paid",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:"Paid 2025."},
+  {name:"Shoemaker Lumber",address:"1200 West Ave OCNJ 08226",phone:"609-399-0150",status:"paid",tier:"Silver",amount:500,category:"Construction / Trades",notes:"Paid 2025."},
+  {name:"7th Street Surf Shop",address:"720 Asbury Ave OCNJ 08226",phone:"609-398-7070",status:"unpaid",tier:"Bronze",amount:250,category:"Retail",notes:""},
+  {name:"OC Coffee Company",address:"917 Asbury Ave OCNJ 08226",phone:"609-398-2326",status:"unpaid",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Uncle Bills",address:"2112 Asbury Ave",phone:"",status:"paid",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:"Paid 2025."},
+  {name:"Nauti Donuts",address:"2133 Asbury Ave",phone:"",status:"paid",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:"Paid 2025."},
+  {name:"Aunt Bettys",address:"2100 Asbury Ave",phone:"",status:"paid",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:"Paid 2025."},
+  {name:"OCFD",address:"See Nick Foglio",phone:"",status:"paid",tier:"Community",amount:100,category:"Community / Civic",notes:"Paid 2025. Contact: Nick Foglio."},
+  {name:"Jilly T-Shirt",address:"1048 Boardwalk OCNJ 08226",phone:"See Jody",status:"unpaid",tier:"Bronze",amount:250,category:"Retail",notes:"Contact: Jody. Manages multiple Jilly locations."},
+  {name:"Dr. Raab",address:"600 West Ave OCNJ 08226",phone:"",status:"paid",tier:"Bronze",amount:250,category:"Healthcare",notes:"Paid 2025."},
+  {name:"Monihan Realty",address:"3201 Central Ave OCNJ 08226",phone:"",status:"unpaid",tier:"Silver",amount:500,category:"Real Estate",notes:""},
+  {name:"Ocean City Wrestling",address:"OCNJ",phone:"See Rich Wheeler",status:"paid",tier:"Silver",amount:500,category:"Sports / Recreation",notes:"Paid 2025 + $250 last year. Contact: Rich Wheeler."},
+  {name:"Jillys Arcade",address:"1168 Boardwalk OCNJ 08226",phone:"See Jody",status:"paid",tier:"Bronze",amount:250,category:"Retail",notes:"Paid 2025. Contact: Jody."},
+  {name:"Lenegan Plumbing and Heating",address:"200 West Ave OCNJ 08226",phone:"609-399-1200",status:"unpaid",tier:"Bronze",amount:250,category:"Construction / Trades",notes:""},
+  {name:"Innovative Structural Contractors",address:"1157 West Ave Ste. A",phone:"609-927-8226",status:"unpaid",tier:"Bronze",amount:250,category:"Construction / Trades",notes:""},
+  {name:"Captain Chuckys",address:"210 E. 10th Street OCNJ 08226",phone:"609-681-5494",status:"unpaid",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Hooked on Breakfast",address:"916 Asbury Ave OCNJ 08226",phone:"609-938-9285",status:"unpaid",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Jilly French Fry",address:"1034 Boardwalk OCNJ 08226",phone:"See Jody",status:"unpaid",tier:"Bronze",amount:250,category:"Retail",notes:"Contact: Jody."},
+  {name:"Manco and Manco",address:"816 E. 9th Street OCNJ 08226",phone:"609-399-2548",status:"unpaid",tier:"Silver",amount:500,category:"Restaurant / Food",notes:"Classic OCNJ spot. Strong community fit."},
+  {name:"The Printing Company",address:"450 7th Street Unit 4, Somers Point",phone:"609-374-5417",status:"unpaid",tier:"Bronze",amount:250,category:"Other",notes:"Could trade printing services for sponsor credit."},
+  {name:"Jet Drive Exchange",address:"320 Bay Ave OCNJ 08226",phone:"609-224-1773",status:"prospect",tier:"Bronze",amount:250,category:"Other",notes:""},
+  {name:"Teitler and Teitler",address:"618 West Ave #201",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Other",notes:""},
+  {name:"VFW Ocean City",address:"1501 Bay Ave",phone:"",status:"prospect",tier:"Community",amount:100,category:"Community / Civic",notes:""},
+  {name:"Yesterdays Creekside Tavern",address:"316 Roosevelt Blvd Marmora 08226",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Tuckahoe Ice Cream",address:"1971 NJ-50 Woodbine 08270",phone:"",status:"prospect",tier:"Community",amount:100,category:"Restaurant / Food",notes:""},
+  {name:"Geo Electric",address:"2051 NJ-50 Woodbine 08270",phone:"",status:"paid",tier:"Bronze",amount:250,category:"Construction / Trades",notes:"Paid 2025."},
+  {name:"Jon and Pattys",address:"637 Asbury Ave",phone:"",status:"paid",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:"Paid 2025."},
+  {name:"Yiannis",address:"847 Asbury Ave",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Julies HQ",address:"1004 Asbury Ave",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Boyars Market",address:"1340 Asbury Ave",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Johnson Appliances",address:"930 Asbury Ave",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Retail",notes:""},
+  {name:"Chickies and Petes",address:"908 Boardwalk",phone:"",status:"prospect",tier:"Silver",amount:500,category:"Restaurant / Food",notes:"Major venue — great for Silver tier."},
+  {name:"Churn House",address:"3255 Asbury Ave",phone:"",status:"prospect",tier:"Community",amount:100,category:"Restaurant / Food",notes:""},
+  {name:"Bakeria 1010",address:"955 Asbury Ave",phone:"",status:"prospect",tier:"Community",amount:100,category:"Restaurant / Food",notes:""},
+  {name:"Bungalow Bowls",address:"1054 Asbury Ave",phone:"",status:"prospect",tier:"Community",amount:100,category:"Restaurant / Food",notes:""},
+  {name:"Dry Island",address:"965 Asbury Ave",phone:"",status:"prospect",tier:"Community",amount:100,category:"Other",notes:""},
+  {name:"Capo Strada",address:"501 East 9th Street",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Bennies Bread",address:"1159 Asbury Ave",phone:"",status:"prospect",tier:"Community",amount:100,category:"Restaurant / Food",notes:""},
+  {name:"Varsity Inn",address:"605 East 8th Street",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Wilson Plumbing",address:"920 Haven Ave",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Construction / Trades",notes:""},
+  {name:"Piccini",address:"1260 West Ave",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Diorios",address:"10 MacArthur Blvd Somers Point",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Restaurant / Food",notes:""},
+  {name:"Demarco Electric",address:"",phone:"",status:"paid",tier:"Bronze",amount:250,category:"Construction / Trades",notes:"Paid 2025. Address not on file."},
+  {name:"Clays Climate Control",address:"501 West Patcong Ave Linwood NJ 08221",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Construction / Trades",notes:""},
+  {name:"Elizabeth Eve Salon",address:"612 East 8th Street",phone:"",status:"prospect",tier:"Community",amount:100,category:"Retail",notes:""},
+  {name:"Sac O Subs",address:"926 Asbury Ave",phone:"",status:"prospect",tier:"Community",amount:100,category:"Restaurant / Food",notes:""},
+  {name:"Gas Up Barber Shop",address:"550 New Rd STE B Somers Point",phone:"",status:"prospect",tier:"Community",amount:100,category:"Other",notes:""},
+  {name:"OC Clean",address:"",phone:"",status:"prospect",tier:"Community",amount:100,category:"Other",notes:"Explore in-kind cleaning services."},
+  {name:"Achristavest",address:"22 Roosevelt Blvd Marmora",phone:"",status:"prospect",tier:"Bronze",amount:250,category:"Other",notes:""},
+];
+
+const initialActivity = [
+  {company:'Ocean City Board of Realtors', type:'Call', date:'2025-01-15', notes:'Called 609-399-0128 - confirmed paid for 2025 season, banner spot at end zone'},
+  {company:'Fortress Financial', type:'Meeting', date:'2025-01-20', notes:'In-person meeting at 800 Asbury Ave - committed to Gold tier, check incoming'},
+  {company:'Sturdy Savings Bank', type:'Email', date:'2025-02-01', notes:'Sent sponsorship packet to branch manager - awaiting response'},
+  {company:'Jillys Arcade / Jilly T-Shirt / Jilly French Fry (Jody)', type:'Call', date:'2025-02-05', notes:'Reached Jody - she manages all three Jilly locations, discussing bundled sponsor package for all three banners'},
+  {company:'OC Wrestling (Rich Wheeler)', type:'Meeting', date:'2025-02-10', notes:'Spoke with Rich - interested in Silver tier + potential cross-promo with wrestling program'}
+];
+
+const STORAGE_KEY = 'oc-football-sponsor-crm-v2';
+const GOAL = 15000;
+const tierAmounts = {Gold:750, Silver:500, Bronze:250, Community:100};
+const tierTargets = {Gold:5, Silver:10, Bronze:15, Community:20};
+const statusLabels = {paid:'Paid 2025', unpaid:'Not Paid', prospect:'Prospect', past:'Past Sponsor'};
+const activityMark = {Call:'C', Email:'E', Meeting:'M', 'Payment Received':'P', 'Follow-up Sent':'F'};
+const activityClass = {Call:'call', Email:'email', Meeting:'meeting', 'Payment Received':'meeting', 'Follow-up Sent':'email'};
+let activity = [...initialActivity];
+let editIndex = -1;
+let currentFilter = {search:'', status:'all', tier:'all'};
+let currentSort = {key:'name', direction:1};
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if(Array.isArray(saved.sponsors)) sponsors = saved.sponsors;
+    if(Array.isArray(saved.activity)) activity = saved.activity;
+  } catch (err) {
+    console.warn('Saved CRM data could not be loaded.', err);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({sponsors, activity}));
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[char]);
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0});
+}
+
+function compactMoney(value) {
+  return value >= 1000 ? `$${(value / 1000).toFixed(value % 1000 ? 1 : 0)}K` : money(value);
+}
+
+function statusBadge(s) {
+  const cls = {paid:'badge-paid', unpaid:'badge-unpaid', prospect:'badge-prospect', past:'badge-past'}[s] || 'badge-prospect';
+  return `<span class="badge ${cls}">${escapeHtml(statusLabels[s] || 'Prospect')}</span>`;
+}
+
+function tierBadge(t) {
+  const cls = {Gold:'tier-gold', Silver:'tier-silver', Bronze:'tier-bronze', Community:'tier-community'}[t] || 'tier-community';
+  return `<span class="badge badge-tier ${cls}">${escapeHtml(String(t || 'Community').toUpperCase())}</span>`;
+}
+
+function filteredSponsors() {
+  const s = currentFilter.search.toLowerCase();
+  return sponsors.filter(sp => {
+    const haystack = [sp.name, sp.address, sp.phone, sp.category, sp.notes].join(' ').toLowerCase();
+    const matchSearch = !s || haystack.includes(s);
+    const matchStatus = currentFilter.status === 'all' || sp.status === currentFilter.status;
+    const matchTier = currentFilter.tier === 'all' || sp.tier === currentFilter.tier;
+    return matchSearch && matchStatus && matchTier;
+  });
+}
+
+function renderTable() {
+  const tbody = document.getElementById('sponsorBody');
+  const rows = filteredSponsors().sort((a,b) => {
+    const va = currentSort.key === 'amount' ? Number(a.amount || 0) : String(a[currentSort.key] || '');
+    const vb = currentSort.key === 'amount' ? Number(b.amount || 0) : String(b[currentSort.key] || '');
+    return (typeof va === 'number' ? va - vb : va.localeCompare(vb)) * currentSort.direction;
+  });
+
+  if(!rows.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No sponsors match the current filters.</td></tr>';
+  } else {
+    tbody.innerHTML = rows.map(sp => {
+      const i = sponsors.indexOf(sp);
+      const phone = sp.phone
+        ? `<button class="action-btn btn-call" data-action="call" data-phone="${escapeHtml(sp.phone)}">${escapeHtml(sp.phone)}</button>`
+        : '<span class="td-muted">-</span>';
+      return `<tr>
+        <td><strong>${escapeHtml(sp.name)}</strong></td>
+        <td class="td-muted">${escapeHtml(sp.address || '-')}</td>
+        <td>${phone}</td>
+        <td>${statusBadge(sp.status)}</td>
+        <td>${tierBadge(sp.tier)}</td>
+        <td class="td-money">${money(sp.amount)}</td>
+        <td class="note-text td-notes" title="${escapeHtml(sp.notes || '')}">${escapeHtml(sp.notes || '-')}</td>
+        <td>
+          <button class="action-btn btn-edit" data-action="edit" data-index="${i}">Edit</button>
+          <button class="action-btn btn-delete" data-action="delete" data-index="${i}">Delete</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('tableMeta').textContent = `${rows.length} of ${sponsors.length} sponsors shown`;
+  renderAllSummary();
+}
+
+function renderAllSummary() {
+  updateStats();
+  renderOpportunities();
+  renderPipeline();
+  renderRevenue();
+  renderActivity();
+}
+
+function updateStats() {
+  const paid = sponsors.filter(s => s.status === 'paid').length;
+  const unpaid = sponsors.filter(s => s.status !== 'paid').length;
+  const projected = sponsors.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+  const collected = sponsors.filter(s => s.status === 'paid').reduce((sum, s) => sum + Number(s.amount || 0), 0);
+  const conversion = sponsors.length ? Math.round((paid / sponsors.length) * 100) : 0;
+  const goalPercent = Math.min(100, Math.round((collected / GOAL) * 100));
+
+  document.getElementById('stat-total').textContent = sponsors.length;
+  document.getElementById('stat-paid').textContent = paid;
+  document.getElementById('stat-unpaid').textContent = unpaid;
+  document.getElementById('stat-projected').textContent = compactMoney(projected);
+  document.getElementById('stat-collected').textContent = compactMoney(collected);
+  document.getElementById('stat-conversion').textContent = `${conversion}%`;
+  document.getElementById('goal-summary').textContent = `${money(collected)} collected · ${money(projected)} projected`;
+  document.getElementById('goal-percent').textContent = `${goalPercent}%`;
+  document.getElementById('goal-progress').style.width = `${goalPercent}%`;
+  document.getElementById('goal-detail').textContent = `Collected ${money(collected)} of ${money(GOAL)} goal · ${paid} sponsors paid`;
+}
+
+function renderOpportunities() {
+  const tbody = document.getElementById('opportunityBody');
+  const rows = sponsors
+    .filter(sp => sp.status !== 'paid')
+    .sort((a,b) => Number(b.amount || 0) - Number(a.amount || 0))
+    .slice(0, 5);
+
+  tbody.innerHTML = rows.map(sp => `<tr>
+    <td><strong>${escapeHtml(sp.name)}</strong><br><span class="note-text">${escapeHtml(sp.address || 'No address on file')}</span></td>
+    <td>${statusBadge(sp.status)}</td>
+    <td>${tierBadge(sp.tier)}</td>
+    <td>${escapeHtml(sp.phone || '-')}</td>
+    <td><button class="action-btn btn-edit" data-action="log-company" data-company="${escapeHtml(sp.name)}">Log Call</button></td>
+  </tr>`).join('');
+}
+
+function renderRevenue() {
+  ['Gold', 'Silver', 'Bronze', 'Community'].forEach(tier => {
+    const paidTier = sponsors.filter(sp => sp.status === 'paid' && sp.tier === tier);
+    const collected = paidTier.reduce((sum, sp) => sum + Number(sp.amount || 0), 0);
+    const pct = Math.min(100, Math.round((paidTier.length / tierTargets[tier]) * 100));
+    const key = tier.toLowerCase();
+    document.getElementById(`rev-${key}`).textContent = money(collected);
+    document.getElementById(`rev-${key}-bar`).style.width = `${pct}%`;
+  });
+}
+
+function renderPipeline() {
+  const contactedNames = activity.map(item => item.company.toLowerCase());
+  const groups = {
+    prospect: sponsors.filter(sp => sp.status === 'prospect' || sp.status === 'unpaid').filter(sp => !contactedNames.some(name => name.includes(sp.name.toLowerCase()))).slice(0, 8),
+    contacted: sponsors.filter(sp => sp.status !== 'paid' && contactedNames.some(name => name.includes(sp.name.toLowerCase()))).slice(0, 8),
+    committed: sponsors.filter(sp => sp.status === 'past').slice(0, 8),
+    paid: sponsors.filter(sp => sp.status === 'paid').slice(0, 8)
+  };
+
+  Object.entries(groups).forEach(([key, list]) => {
+    const el = document.getElementById(`pipe-${key}`);
+    el.innerHTML = list.length ? list.map(sp => `<div class="pipe-item ${key === 'paid' ? 'paid' : key === 'committed' ? 'committed' : ''}">
+      <div class="pipe-item-name">${escapeHtml(sp.name)}</div>
+      <div class="pipe-item-val">${key === 'paid' ? 'PAID' : `${money(sp.amount)} · ${escapeHtml(sp.tier)}`}</div>
+    </div>`).join('') : '<div class="pipe-item"><div class="pipe-item-name">No sponsors here yet</div><div class="pipe-item-val">Update a status to move one in</div></div>';
+  });
+}
+
+function renderActivity() {
+  document.getElementById('activityLog').innerHTML = activity.map(item => `<div class="log-entry">
+    <div class="log-icon ${activityClass[item.type] || 'call'}">${activityMark[item.type] || 'A'}</div>
+    <div>
+      <div class="log-company">${escapeHtml(item.company)}</div>
+      <div class="log-text">${escapeHtml(item.notes || '-')}</div>
+      <div class="log-date">${escapeHtml(item.date)} · ${escapeHtml(item.type)} · by Coach Stephen</div>
+    </div>
+  </div>`).join('');
+}
+
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+function openModal(idx) {
+  editIndex = idx !== undefined ? idx : -1;
+  document.getElementById('modalTitle').textContent = editIndex >= 0 ? 'Edit Sponsor' : 'Add Sponsor';
+  const sp = editIndex >= 0 ? sponsors[editIndex] : {name:'', phone:'', address:'', status:'unpaid', tier:'Bronze', amount:250, category:'Restaurant / Food', notes:''};
+  document.getElementById('f-name').value = sp.name;
+  document.getElementById('f-phone').value = sp.phone;
+  document.getElementById('f-address').value = sp.address;
+  document.getElementById('f-status').value = sp.status;
+  document.getElementById('f-tier').value = sp.tier;
+  document.getElementById('f-amount').value = sp.amount;
+  document.getElementById('f-category').value = sp.category;
+  document.getElementById('f-notes').value = sp.notes;
+  document.getElementById('sponsorModal').classList.add('open');
+  document.getElementById('f-name').focus();
+}
+
+function closeModal() { document.getElementById('sponsorModal').classList.remove('open'); }
+
+function saveSponsor() {
+  const sp = {
+    name: document.getElementById('f-name').value.trim(),
+    phone: document.getElementById('f-phone').value.trim(),
+    address: document.getElementById('f-address').value.trim(),
+    status: document.getElementById('f-status').value,
+    tier: document.getElementById('f-tier').value,
+    amount: parseInt(document.getElementById('f-amount').value, 10) || 0,
+    category: document.getElementById('f-category').value,
+    notes: document.getElementById('f-notes').value.trim()
+  };
+  if(!sp.name) { showToast('Company name required.'); return; }
+  if(editIndex >= 0) sponsors[editIndex] = sp;
+  else sponsors.push(sp);
+  saveState();
+  closeModal();
+  renderTable();
+  showToast('Sponsor saved.');
+}
+
+function deleteSponsor(i) {
+  if(confirm(`Delete ${sponsors[i].name}?`)) {
+    sponsors.splice(i, 1);
+    saveState();
+    renderTable();
+    showToast('Sponsor deleted.');
+  }
+}
+
+function openLogModal(company = '') {
+  document.getElementById('l-company').value = company;
+  document.getElementById('l-type').value = 'Call';
+  document.getElementById('l-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('l-notes').value = '';
+  document.getElementById('logModal').classList.add('open');
+  document.getElementById('l-company').focus();
+}
+function closeLogModal() { document.getElementById('logModal').classList.remove('open'); }
+
+function saveLog() {
+  const item = {
+    company: document.getElementById('l-company').value.trim(),
+    type: document.getElementById('l-type').value,
+    date: document.getElementById('l-date').value,
+    notes: document.getElementById('l-notes').value.trim()
+  };
+  if(!item.company) { showToast('Company name required.'); return; }
+  activity.unshift(item);
+  saveState();
+  closeLogModal();
+  renderAllSummary();
+  showToast('Activity logged.');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function exportCSV() {
+  const headers = ['Company','Address','Phone','Status','Tier','Amount','Category','Notes'];
+  const rows = sponsors.map(s => [s.name,s.address,s.phone,statusLabels[s.status] || s.status,s.tier,s.amount,s.category,s.notes].map(v => `"${String(v || '').replace(/"/g,'""')}"`).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `OC_Football_Sponsors_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function handleAction(action, target) {
+  if(action === 'add-sponsor') openModal();
+  if(action === 'export-csv') exportCSV();
+  if(action === 'edit') openModal(Number(target.dataset.index));
+  if(action === 'delete') deleteSponsor(Number(target.dataset.index));
+  if(action === 'add-log') openLogModal();
+  if(action === 'log-company') openLogModal(target.dataset.company || '');
+  if(action === 'close-sponsor') closeModal();
+  if(action === 'save-sponsor') saveSponsor();
+  if(action === 'close-log') closeLogModal();
+  if(action === 'save-log') saveLog();
+  if(action === 'call') window.location.href = `tel:${target.dataset.phone}`;
+}
+
+document.addEventListener('click', event => {
+  const panelButton = event.target.closest('[data-panel-target]');
+  if(panelButton) showPanel(panelButton.dataset.panelTarget, panelButton);
+  const actionTarget = event.target.closest('[data-action]');
+  if(actionTarget) handleAction(actionTarget.dataset.action, actionTarget);
+});
+
+document.addEventListener('keydown', event => {
+  if(event.key === 'Escape') { closeModal(); closeLogModal(); }
+  const sortable = event.target.closest('[data-sort-key]');
+  if(sortable && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    sortable.click();
+  }
+});
+
+document.getElementById('sponsorSearch').addEventListener('input', event => {
+  currentFilter.search = event.target.value;
+  renderTable();
+});
+document.getElementById('statusFilter').addEventListener('change', event => {
+  currentFilter.status = event.target.value;
+  renderTable();
+});
+document.getElementById('tierFilter').addEventListener('change', event => {
+  currentFilter.tier = event.target.value;
+  renderTable();
+});
+document.querySelectorAll('[data-sort-key]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.sortKey;
+    currentSort.direction = currentSort.key === key ? currentSort.direction * -1 : 1;
+    currentSort.key = key;
+    renderTable();
+  });
+});
+document.getElementById('f-tier').addEventListener('change', function() {
+  document.getElementById('f-amount').value = tierAmounts[this.value] || 250;
+});
+
+loadState();
+renderTable();
+</script>
+</body>
+</html>
